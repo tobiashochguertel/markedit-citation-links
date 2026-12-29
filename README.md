@@ -62,13 +62,16 @@ linkifies those tokens in both views without changing the source format.
   `⌘-click to jump to reference` or `⌘-click to return to citation`). The shared `showTooltip` setting applies here too.
 - Menu commands under **Extensions → Citation Links**: **Jump to Reference Entry** (cursor on a citation) and
   **Jump Back to Citation** (cursor in a reference entry, or back to the last jump).
+- When the companion [Navigation History](https://github.com/tobiashochguertel/markedit-navigation-history) extension is
+  installed, every citation jump records its origin there, so Navigation History's Back/Forward shortcuts return to the
+  citation you came from (and revisit the reference).
 
 ## Install
 
 In MarkEdit, open **Extensions → Actions → Install from URL…** and paste:
 
 ```
-https://github.com/tobiashochguertel/markedit-citation-links/releases/download/v0.3.0/markedit-citation-links.js
+https://github.com/tobiashochguertel/markedit-citation-links/releases/download/v0.3.1/markedit-citation-links.js
 ```
 
 Restart MarkEdit when it asks. To install by hand, save that file as:

@@ -204,7 +204,19 @@ function originFor(view: EditorView, parsed: EditorCitationDocument, label: stri
   return parsed.citations.find(citation => citation.label === label);
 }
 
+function recordNavigationOrigin(): void {
+  try {
+    const api = (window as unknown as {
+      markeditNavigationHistory?: { recordOrigin?: () => void };
+    }).markeditNavigationHistory;
+    api?.recordOrigin?.();
+  } catch {
+    // MarkEdit Navigation History is an optional companion extension.
+  }
+}
+
 function jumpToReferenceFrom(view: EditorView, citation: EditorCitation, reference: EditorReference): void {
+  recordNavigationOrigin();
   lastOriginByLabel.set(reference.label, {
     label: citation.label,
     from: citation.from,
@@ -219,6 +231,7 @@ function jumpToReferenceFrom(view: EditorView, citation: EditorCitation, referen
 }
 
 function jumpToOrigin(view: EditorView, origin: EditorCitation): void {
+  recordNavigationOrigin();
   view.dispatch({
     selection: EditorSelection.cursor(origin.from),
     effects: EditorView.scrollIntoView(origin.from, { y: 'center' }),
