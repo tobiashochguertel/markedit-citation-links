@@ -4,6 +4,7 @@ import {
   citationReferenceId,
   extractReferenceUrl,
   findCitationMatches,
+  referenceDescription,
   referenceLabel,
 } from './citations.ts';
 
@@ -51,4 +52,13 @@ test('extracts the reference URL from links or text', () => {
 test('builds stable reference ids', () => {
   assert.equal(citationReferenceId('1'), 'markedit-citation-ref-1');
   assert.equal(citationReferenceId('note-2'), 'markedit-citation-ref-note-2');
+});
+
+test('strips the reference label prefix for tooltip text', () => {
+  assert.equal(
+    referenceDescription('[1]: Apple Inc. *Manage login items*. <https://example.com>', '1'),
+    'Apple Inc. *Manage login items*. <https://example.com>',
+  );
+  assert.equal(referenceDescription('no prefix', '1'), 'no prefix');
+  assert.equal(referenceDescription('[a+b]: text', 'a+b'), 'text');
 });

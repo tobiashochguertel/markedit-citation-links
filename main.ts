@@ -1,13 +1,18 @@
 import { MarkEdit } from 'markedit-api';
 import {
   citationLinkTarget,
+  citationShowTooltip,
   onCitationLinkTargetChange,
   setCitationLinkTarget,
+  setCitationShowTooltip,
 } from './src/citationSettings';
 import { CitationLinker } from './src/previewCitations';
 
-const linker = new CitationLinker(citationLinkTarget);
-onCitationLinkTargetChange(() => linker.setTarget(citationLinkTarget()));
+const linker = new CitationLinker(citationLinkTarget, citationShowTooltip);
+onCitationLinkTargetChange(() => {
+  linker.setTarget(citationLinkTarget());
+  linker.setShowTooltip(citationShowTooltip());
+});
 
 function start(): void {
   linker.start();
@@ -37,6 +42,14 @@ MarkEdit.addMainMenuItem({
       state: () => ({ isSelected: citationLinkTarget() === 'url' }),
       action: () => {
         void setCitationLinkTarget('url');
+      },
+    },
+    { separator: true },
+    {
+      title: 'Show Hover Preview',
+      state: () => ({ isSelected: citationShowTooltip() }),
+      action: () => {
+        void setCitationShowTooltip(!citationShowTooltip());
       },
     },
   ],

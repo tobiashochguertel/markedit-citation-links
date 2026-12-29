@@ -32,10 +32,15 @@ linkifies those tokens in the preview without changing the source format.
   ```json
   {
     "extension.markeditCitationLinks": {
-      "linkTarget": "reference"
+      "linkTarget": "reference",
+      "showTooltip": true
     }
   }
   ```
+
+- **Hover preview** (default on): hovering or focusing a citation link shows a tooltip with the reference entry's text,
+  its URL and what clicking does. Turn it off via **Extensions → Citation Links → Show Hover Preview** or
+  `"showTooltip": false`.
 
 - Text inside inline code, code blocks, existing links, and the reference entries themselves is left alone.
 - The preview is re-rendered by MarkEdit-preview on edits; a `MutationObserver` re-applies the links automatically.
@@ -48,7 +53,7 @@ linkifies those tokens in the preview without changing the source format.
 In MarkEdit, open **Extensions → Actions → Install from URL…** and paste:
 
 ```
-https://github.com/tobiashochguertel/markedit-citation-links/releases/download/v0.1.0/markedit-citation-links.js
+https://github.com/tobiashochguertel/markedit-citation-links/releases/download/v0.2.0/markedit-citation-links.js
 ```
 
 Restart MarkEdit when it asks. To install by hand, save that file as:

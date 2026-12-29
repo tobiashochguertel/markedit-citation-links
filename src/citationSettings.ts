@@ -4,7 +4,8 @@ import type { CitationLinkTarget } from './previewCitations';
 
 /** settings.json namespace owned by this extension. */
 export const SETTINGS_NAMESPACE = 'extension.markeditCitationLinks';
-const SETTING_KEY = 'linkTarget';
+const TARGET_KEY = 'linkTarget';
+const TOOLTIP_KEY = 'showTooltip';
 
 export function normalizeCitationLinkTarget(value: unknown): CitationLinkTarget {
   return value === 'url' ? 'url' : 'reference';
@@ -16,20 +17,25 @@ function objectValue(value: unknown): Record<string, unknown> {
     : {};
 }
 
-function readInitialTarget(): CitationLinkTarget {
+function userNamespace(): Record<string, unknown> {
   try {
     const settings = objectValue(MarkEdit.userSettings as unknown);
-    return normalizeCitationLinkTarget(objectValue(settings[SETTINGS_NAMESPACE])[SETTING_KEY]);
+    return objectValue(settings[SETTINGS_NAMESPACE]);
   } catch {
-    return 'reference';
+    return {};
   }
 }
 
-let currentTarget: CitationLinkTarget = readInitialTarget();
+let currentTarget: CitationLinkTarget = normalizeCitationLinkTarget(userNamespace()[TARGET_KEY]);
+let currentShowTooltip: boolean = userNamespace()[TOOLTIP_KEY] !== false;
 let listener: (() => void) | undefined;
 
 export function citationLinkTarget(): CitationLinkTarget {
   return currentTarget;
+}
+
+export function citationShowTooltip(): boolean {
+  return currentShowTooltip;
 }
 
 export function onCitationLinkTargetChange(callback: () => void): void {
@@ -43,19 +49,28 @@ export async function setCitationLinkTarget(target: CitationLinkTarget): Promise
   }
   currentTarget = next;
   listener?.();
-  await persistTarget(next);
+  await persist({ [TARGET_KEY]: next });
 }
 
-async function persistTarget(target: CitationLinkTarget): Promise<void> {
+export async function setCitationShowTooltip(show: boolean): Promise<void> {
+  if (show === currentShowTooltip) {
+    return;
+  }
+  currentShowTooltip = show;
+  listener?.();
+  await persist({ [TOOLTIP_KEY]: show });
+}
+
+async function persist(fields: Record<string, unknown>): Promise<void> {
   const settings = await readSettings();
   if (settings === undefined) {
     return;
   }
   const namespace = objectValue(settings[SETTINGS_NAMESPACE]);
-  settings[SETTINGS_NAMESPACE] = { ...namespace, [SETTING_KEY]: target };
+  settings[SETTINGS_NAMESPACE] = { ...namespace, ...fields };
   try {
     await writeSettings(settings);
   } catch (error) {
-    console.error('[Citation Links] failed to save the link target', error);
+    console.error('[Citation Links] failed to save settings', error);
   }
 }

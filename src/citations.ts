@@ -45,3 +45,9 @@ export function extractReferenceUrl(hrefs: readonly string[], text: string): str
 export function citationReferenceId(label: string): string {
   return `markedit-citation-ref-${label.replace(/[^A-Za-z0-9_-]/g, '-')}`;
 }
+
+/** Reference entry text without its leading "[label]: " prefix. */
+export function referenceDescription(text: string, label: string): string {
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp(`^\\s*\\[${escaped}\\]:\\s*`), '').trim();
+}
