@@ -53,7 +53,7 @@ linkifies those tokens in the preview without changing the source format.
 In MarkEdit, open **Extensions → Actions → Install from URL…** and paste:
 
 ```
-https://github.com/tobiashochguertel/markedit-citation-links/releases/download/v0.2.0/markedit-citation-links.js
+https://github.com/tobiashochguertel/markedit-citation-links/releases/download/v0.2.1/markedit-citation-links.js
 ```
 
 Restart MarkEdit when it asks. To install by hand, save that file as:

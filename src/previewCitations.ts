@@ -105,6 +105,7 @@ export class CitationLinker {
   private frame: number | undefined;
   private started = false;
   private processing = false;
+  private forceRelink = false;
   private flashTimer: ReturnType<typeof setTimeout> | undefined;
   private flashing: HTMLElement | undefined;
   private tooltip: HTMLDivElement | undefined;
@@ -172,6 +173,7 @@ export class CitationLinker {
       return;
     }
     this.target = target;
+    this.forceRelink = true;
     this.schedule();
   }
 
@@ -196,13 +198,20 @@ export class CitationLinker {
     if (this.processing) {
       return;
     }
-    this.hideTooltip();
     this.processing = true;
+    const tooltipLink = this.tooltipLink;
+    const relink = this.forceRelink;
+    this.forceRelink = false;
     this.bodyObserver.disconnect();
     this.classObserver.disconnect();
     try {
       for (const pane of this.visiblePanes()) {
-        this.unwrapLinks(pane);
+        // Existing links are skipped by applyToPane; unwrap them only when the
+        // link target changed, otherwise hover/focus state is lost on every
+        // preview mutation.
+        if (relink) {
+          this.unwrapLinks(pane);
+        }
         this.applyToPane(pane);
       }
     } finally {
@@ -215,6 +224,9 @@ export class CitationLinker {
         });
       }
       this.processing = false;
+    }
+    if (tooltipLink !== undefined && !tooltipLink.isConnected) {
+      this.hideTooltip();
     }
   }
 
@@ -488,7 +500,10 @@ export class CitationLinker {
     tooltip.className = TOOLTIP_CLASS;
     tooltip.setAttribute('role', 'tooltip');
     tooltip.hidden = true;
-    (document.body ?? document.documentElement).appendChild(tooltip);
+    // Keep the tooltip outside <body>: the MutationObserver watches the body
+    // subtree, and inserting the tooltip there would trigger a re-process that
+    // tears down the hovered link and hides the tooltip on the next frame.
+    (document.documentElement ?? document.body).appendChild(tooltip);
     this.tooltip = tooltip;
     return tooltip;
   }

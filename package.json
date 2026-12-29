@@ -1,6 +1,6 @@
 {
   "name": "markedit-citation-links",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "Turn [1]-style citations in the MarkEdit preview into links to their reference entries or URLs.",
