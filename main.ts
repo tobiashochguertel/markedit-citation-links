@@ -7,12 +7,25 @@ import {
   setCitationShowTooltip,
 } from './src/citationSettings';
 import { CitationLinker } from './src/previewCitations';
+import {
+  canJumpBackToCitation,
+  citationReferenceAtCursor,
+  closeEditorCitationTooltips,
+  editorCitationExtension,
+  jumpBackToCitationAtCursor,
+  jumpToCitationReferenceAtCursor,
+} from './src/editorCitationExtension';
 
 const linker = new CitationLinker(citationLinkTarget, citationShowTooltip);
 onCitationLinkTargetChange(() => {
   linker.setTarget(citationLinkTarget());
   linker.setShowTooltip(citationShowTooltip());
+  if (!citationShowTooltip()) {
+    closeEditorCitationTooltips();
+  }
 });
+
+MarkEdit.addExtension(editorCitationExtension({ showTooltip: citationShowTooltip }));
 
 function start(): void {
   linker.start();
@@ -50,6 +63,21 @@ MarkEdit.addMainMenuItem({
       state: () => ({ isSelected: citationShowTooltip() }),
       action: () => {
         void setCitationShowTooltip(!citationShowTooltip());
+      },
+    },
+    { separator: true },
+    {
+      title: 'Jump to Reference Entry',
+      state: () => ({ isEnabled: citationReferenceAtCursor() !== undefined }),
+      action: () => {
+        jumpToCitationReferenceAtCursor();
+      },
+    },
+    {
+      title: 'Jump Back to Citation',
+      state: () => ({ isEnabled: canJumpBackToCitation() }),
+      action: () => {
+        jumpBackToCitationAtCursor();
       },
     },
   ],

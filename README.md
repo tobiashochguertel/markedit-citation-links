@@ -1,6 +1,6 @@
 # markedit-citation-links
 
-Turn `[1]`-style citations in [MarkEdit](https://github.com/MarkEdit-app/MarkEdit)'s rendered preview into links.
+Turn `[1]`-style citations in [MarkEdit](https://github.com/MarkEdit-app/MarkEdit)'s rendered preview and source editor into links.
 
 Documents that keep a literature-style reference list at the bottom, such as:
 
@@ -15,9 +15,11 @@ Documents that keep a literature-style reference list at the bottom, such as:
 
 render the `[1]`, `[2]` tokens as plain text in MarkEdit-preview: the `[1]: Author … <url>` lines are
 not valid Markdown link reference definitions, so the Markdown parser has nothing to link them to. This extension
-linkifies those tokens in the preview without changing the source format.
+linkifies those tokens in both views without changing the source format.
 
 ## Behaviour
+
+### Preview
 
 - Every `[label]` in the preview whose matching `[label]: …` reference entry exists becomes a link.
 - Reference entries are marked with an id (`markedit-citation-ref-<label>`) and a `data-markedit-citation-ref`
@@ -48,12 +50,25 @@ linkifies those tokens in the preview without changing the source format.
   [Bidirectional Preview Sync](https://github.com/Nigelw/MarkEdit-bidirectional-preview-sync) extension (jumping to a
   reference also scrolls the editor to the corresponding source line).
 
+### Source editor
+
+- Matching `[label]` citation tokens and the `[label]` markers of reference entries get a dotted underline, using
+  CodeMirror decorations; code blocks, inline code, markdown links/images and reference entries are skipped.
+- **⌘-click** a citation token (`[1]`) to jump to its `[label]: …` reference block (cursor on the reference label,
+  centered in the editor).
+- **⌘-click** the `[label]` marker of a reference entry to jump back to the citation you came from, or to the first
+  occurrence of that citation when no jump was recorded yet.
+- Hovering a citation token or a reference label shows the same tooltip (reference text, URL, and a hint such as
+  `⌘-click to jump to reference` or `⌘-click to return to citation`). The shared `showTooltip` setting applies here too.
+- Menu commands under **Extensions → Citation Links**: **Jump to Reference Entry** (cursor on a citation) and
+  **Jump Back to Citation** (cursor in a reference entry, or back to the last jump).
+
 ## Install
 
 In MarkEdit, open **Extensions → Actions → Install from URL…** and paste:
 
 ```
-https://github.com/tobiashochguertel/markedit-citation-links/releases/download/v0.2.1/markedit-citation-links.js
+https://github.com/tobiashochguertel/markedit-citation-links/releases/download/v0.3.0/markedit-citation-links.js
 ```
 
 Restart MarkEdit when it asks. To install by hand, save that file as:
